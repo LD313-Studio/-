@@ -1,0 +1,28 @@
+multi-agent-dev-team/
+├── infra/                   # 基础设施
+│   ├── docker-compose.yml   # 容器化部署
+│   └── env.example          # 环境配置
+├── agents/                  # 核心Agent实现
+│   ├── __init__.py
+│   ├── architect.py         # 架构师Agent
+│   ├── frontend.py          # 前端开发Agent
+│   ├── backend.py           # 后端开发Agent
+│   ├── qa.py                # 测试Agent
+│   ├── devops.py            # DevOps Agent
+│   └── pm.py                # 产品经理Agent
+├── core/                    # 核心系统
+│   ├── orchestrator.py      # 任务调度中心
+│   ├── communication.py     # 通信总线
+│   └── knowledge_base.py    # 知识库系统
+├── web/                     # 可视化前端
+│   ├── index.html           # 上帝视角UI
+│   ├── style.css            # 游戏化样式
+│   └── game.js              # 交互逻辑
+├── config/                  # 配置中心
+│   ├── agent_configs.yaml   # Agent配置
+│   └── task_templates.yaml  # 任务模板
+├── tools/                   # 开发工具
+│   ├── codegen.py           # 代码生成器
+│   ├── test_runner.py       # 测试执行器
+│   └── deploy.py            # 部署工具
+└── start.sh                 # 一键启动脚本

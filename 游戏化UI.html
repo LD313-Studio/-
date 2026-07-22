@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>多智能体开发团队 - 上帝视角</title>
+  <style>
+    /* 游戏化UI样式 */
+    :root {
+      --bg: #0a0e1a;
+      --panel-bg: #111827;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    
+    body {
+      background: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      margin: 0;
+    }
+    
+    /* 游戏场景背景 */
+    .game-scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      overflow: hidden;
+    }
+    
+    /* 办公室背景元素 */
+    .office-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('office-bg.png') no-repeat center;
+      background-size: cover;
+      opacity: 0.1;
+    }
+    
+    /* Agent角色卡片 - 游戏化小人 */
+    .agent-card {
+      position: absolute;
+      width: 120px;
+      height: 160px;
+      background: rgba(17, 24, 39, 0.7);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+    
+    .agent-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .agent-icon {
+      font-size: 48px;
+      margin: 5px 0;
+    }
+    
+    .agent-name {
+      font-weight: bold;
+      font-size: 14px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+    
+    .agent-status {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+    
+    .status-working {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--green);
+    }
+    
+    .agent-progress {
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    
+    .agent-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    /* 任务面板 */
+    .task-panel {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      width: 400px;
+      background: rgba(17, 24, 39, 0.7);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    
+    .task-card {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    
+    .task-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+    
+    .task-progress {
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+    
+    .task-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .task-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    
+    .task-btn {
+      background: #334155;
+      color: #cbd5e1;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    
+    .task-btn:hover {
+      background: var(--accent);
+      color: white;
+    }
+    
+    /* 控制面板 */
+    .control-panel {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      width: 280px;
+      background: rgba(17, 24, 39, 0.7);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    
+    .control-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #e2e8f0;
+    }
+    
+    .slider-group {
+      margin-bottom: 15px;
+    }
+    
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    
+    input[type="range"] {
+      width: 100%;
+      height: 20px;
+      -webkit-appearance: none;
+      background: #334155;
+      border-radius: 10px;
+      outline: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 3px solid #1e293b;
+    }
+    
+    /* 团队状态条 */
+    .team-status {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(17, 24, 39, 0.7);
+      padding: 8px 15px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    
+    .status-working .status-dot {
+      background: var(--green);
+    }
+    
+    .status-pending .status-dot {
+      background: #f59e0b;
+    }
+    
+    .status-error .status-dot {
+      background: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-scene">
+    <div class="office-background"></div>
+    
+    <!-- 团队状态条 -->
+    <div class="team-status">
+      <div class="status-item status-working">
+        <span class="status-dot"></span>
+        <span>工作中: <span id="working-count">3</span>/12</span>
+      </div>
+      <div class="status-item status-pending">
+        <span class="status-dot"></span>
+        <span>待处理: <span id="pending-count">5</span></span>
+      </div>
+      <div class="status-item status-error">
+        <span class="status-dot"></span>
+        <span>错误: <span id="error-count">0</span></span>
+      </div>
+    </div>
+    
+    <!-- Agent角色卡片 -->
+    <div class="agent-card" style="left: 25%; top: 30%" data-id="architect-01">
+      <div class="agent-icon">🏗️</div>
+      <div class="agent-name">Arch·Atlas</div>
+      <div class="agent-status status-working">工作中</div>
+      <div class="agent-progress">
+        <div class="agent-progress-fill" style="width: 75%; background: #8b5cf6;"></div>
+      </div>
+    </div>
+    
+    <div class="agent-card" style="left: 45%; top: 25%" data-id="frontend-01">
+      <div class="agent-icon">🎨</div>
+      <div class="agent-name">FE·Pixel</div>
+      <div class="agent-status">思考中</div>
+      <div class="agent-progress">
+        <div class="agent-progress-fill" style="width: 45%; background: #06b6d4;"></div>
+      </div>
+    </div>
+    
+    <div class="agent-card" style="left: 65%; top: 35%" data-id="backend-01">
+      <div class="agent-icon">⚙️</div>
+      <div class="agent-name">BE·Forge</div>
+      <div class="agent-status status-working">工作中</div>
+      <div class="agent-progress">
+        <div class="agent-progress-fill" style="width: 82%; background: #10b981;"></div>
+      </div>
+    </div>
+    
+    <div class="agent-card" style="left: 35%; top: 60%" data-id="qa-01">
+      <div class="agent-icon">🧪</div>
+      <div class="agent-name">QA·Hawk</div>
+      <div class="agent-status">测试中</div>
+      <div class="agent-progress">
+        <div class="agent-progress-fill" style="width: 35%; background: #ef4444;"></div>
+      </div>
+    </div>
+    
+    <!-- 任务面板 -->
+    <div class="task-panel">
+      <div class="task-card">
+        <div class="task-title">用户登录模块开发</div>
+        <div class="task-progress">
+          <div class="task-progress-fill" style="width: 85%; background: #2ecc71;"></div>
+        </div>
+        <div class="task-controls">
+          <button class="task-btn">暂停</button>
+          <button class="task-btn">详情</button>
+        </div>
+      </div>
+      <div class="task-card">
+        <div class="task-title">UI动效优化</div>
+        <div class="task-progress">
+          <div class="task-progress-fill" style="width: 55%; background: #f39c12;"></div>
+        </div>
+        <div class="task-controls">
+          <button class="task-btn">暂停</button>
+          <button class="task-btn">详情</button>
+        </div>
+      </div>
+      <div class="task-card">
+        <div class="task-title">兼容性测试报告</div>
+        <div class="task-progress">
+          <div class="task-progress-fill" style="width: 30%; background: #9b59b6;"></div>
+        </div>
+        <div class="task-controls">
+          <button class="task-btn">继续</button>
+          <button class="task-btn">详情</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 控制面板 -->
+    <div class="control-panel">
+      <div class="control-title">团队参数调节</div>
+      
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>响应速度</span>
+          <span>7/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="7">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>协作权重</span>
+          <span>7/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="7">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>专注时长</span>
+          <span>7/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="7">
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>创新指数</span>
+          <span>5/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="5">
+      </div>
+      
+      <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button class="task-btn" style="width: 100%; background: #3b82f6;">运行模拟</button>
+        <button class="task-btn" style="width: 100%; background: #ef4444;">重置系统</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时更新Agent状态
+    document.addEventListener('DOMContentLoaded', () => {
+      // 连接到WebSocket
+      const ws = new WebSocket('ws://localhost:8900/ws');
+      
+      // 模拟Agent状态更新
+      setInterval(() => {
+        updateAgentProgress('architect-01', Math.min(100, Math.random() * 15 + 75));
+        updateAgentProgress('frontend-01', Math.min(100, Math.random() * 10 + 45));
+        updateAgentProgress('backend-01', Math.min(100, Math.random() * 8 + 82));
+        updateAgentProgress('qa-01', Math.min(100, Math.random() * 10 + 35));
+        
+        // 更新任务进度
+        updateTaskProgress('用户登录模块开发', Math.min(100, Math.random() * 5 + 85));
+        updateTaskProgress('UI动效优化', Math.min(100, Math.random() * 3 + 55));
+        updateTaskProgress('兼容性测试报告', Math.min(100, Math.random() * 5 + 30));
+      }, 2000);
+      
+      // 代理小人点击事件
+      document.querySelectorAll('.agent-card').forEach(card => {
+        card.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          alert(`${id} 详情: 当前正在处理 "用户登录模块"`);
+        });
+      });
+      
+      // 滑块交互
+      document.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('input', function() {
+          const value = this.value;
+          const label = this.parentElement.querySelector('.slider-label span:last-child');
+          label.textContent = `${value}/10`;
+        });
+      });
+    });
+    
+    function updateAgentProgress(id, progress) {
+      const card = document.querySelector(`.agent-card[data-id="${id}"]`);
+      if (card) {
+        const bar = card.querySelector('.agent-progress-fill');
+        bar.style.width = `${progress}%`;
+        
+        // 添加动画效果
+        if (progress > 80) {
+          card.style.transform = 'scale(1.05)';
+          setTimeout(() => {
+            card.style.transform = 'scale(1)';
+          }, 300);
+        }
+      }
+    }
+    
+    function updateTaskProgress(title, progress) {
+      const card = Array.from(document.querySelectorAll('.task-card')).find(c => 
+        c.querySelector('.task-title').textContent === title
+      );
+      if (card) {
+        const bar = card.querySelector('.task-progress-fill');
+        bar.style.width = `${progress}%`;
+      }
+    }
+  </script>
+</body>
+</html>

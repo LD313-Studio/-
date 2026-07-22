@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # 核心调度服务
+  orchestrator:
+    build: 
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    ports:
+      - "8900:8900"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=info
+    restart: unless-stopped
+    
+  # Agent工作节点
+  architect:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    environment:
+      - AGENT_TYPE=architect
+      - ORCHESTRATOR_URL=http://orchestrator:8900
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+    
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    environment:
+      - AGENT_TYPE=frontend
+      - ORCHESTRATOR_URL=http://orchestrator:8900
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+    
+  backend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    environment:
+      - AGENT_TYPE=backend
+      - ORCHESTRATOR_URL=http://orchestrator:8900
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+    
+  # 其他Agent节点...
+  
+  # 可视化前端
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8080:80"
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
